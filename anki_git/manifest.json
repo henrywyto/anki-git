@@ -1,0 +1,8 @@
+{
+  "package": "anki_git",
+  "name": "anki-git",
+  "author": "henrywyto",
+  "homepage": "https://github.com/henrywyto/anki-git",
+  "human_version": "2.0.0",
+  "min_point_version": 231200
+}
