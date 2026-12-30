@@ -1,0 +1,49 @@
+# Every push to main is tested on Linux, Windows and Mac.
+# To release: raise human_version in anki_git/manifest.json, rewrite release-notes.md and push.
+# Then on GitHub open Actions > Test and release > Run workflow.
+name: Test and release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        anki: ["26.11"]
+        python: ["3.13"]
+        include:
+          - {os: ubuntu-latest, anki: "23.12.1", python: "3.11"}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install "anki==${{ matrix.anki }}" pytest requests
+      - run: python -m pytest -q tests
+
+  release:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 build.py
+      - name: Publish
+        run: |
+          version=$(jq -r .human_version anki_git/manifest.json)
+          gh release create "v$version" anki-git.ankiaddon \
+            --target "$GITHUB_SHA" --title "anki-git $version" --notes-file release-notes.md
