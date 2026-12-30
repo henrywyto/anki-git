@@ -8,9 +8,7 @@ Needs Anki 23.12 or later on a computer. Add-ons don't run on phones, but AnkiWe
 
 ## Install
 
-There's no release yet: version 2.0.0 is still being tried out. Until then, build the add-on yourself by running `python build.py` in a copy of this repo.
-
-1. Get `anki-git.ankiaddon`, either from the build or, later, from the Releases page.
+1. Download `anki-git.ankiaddon` from the [latest release](https://github.com/henrywyto/anki-git/releases/latest).
 2. Double-click it, or in Anki choose **Tools > Add-ons > Install from file**.
 3. Restart Anki.
 
