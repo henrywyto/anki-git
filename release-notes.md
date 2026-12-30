@@ -12,4 +12,4 @@ First public release of anki-git, an Anki add-on that keeps decks in step with G
 
 Needs Anki 23.12 or later on a computer. The [README](https://github.com/henrywyto/anki-git#readme) covers setup and GitHub tokens.
 
-Automated tests run on Linux with Anki 23.12.1 and 26.11. If something doesn't work on your computer, please open an issue.
+Automated tests pass on Windows, Mac and Linux. If something doesn't work on your computer, please open an issue.
