@@ -83,7 +83,7 @@ python build.py
 
 `build.py` writes `anki-git.ankiaddon`.
 
-Every push is tested on Linux, Windows and Mac. To release, raise `human_version` in `anki_git/manifest.json`, rewrite `release-notes.md` and push. Then open **Actions > Test and release > Run workflow** on GitHub.
+Every push is tested on Linux, Windows and Mac. To release, raise `human_version` in `anki_git/manifest.json`, rewrite `release-notes.md`, put the same version in `RELEASE` (such as `v2.0.0`) and push to `main`. The release is published once the tests pass.
 
 ## Licence
 

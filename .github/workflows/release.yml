@@ -1,6 +1,6 @@
 # Every push to main is tested on Linux, Windows and Mac.
-# To release: raise human_version in anki_git/manifest.json, rewrite release-notes.md and push.
-# Then on GitHub open Actions > Test and release > Run workflow.
+# To release: raise human_version in anki_git/manifest.json, rewrite release-notes.md, put the same version in RELEASE (such as v2.0.0) and push to main.
+# A push that doesn't change RELEASE only runs the tests. Actions > Test and release > Run workflow also releases the version in manifest.json.
 name: Test and release
 
 on:
@@ -13,6 +13,39 @@ permissions:
   contents: read
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.c.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: c
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          publish=no
+          version="v$(jq -r .human_version anki_git/manifest.json)"
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+              publish=yes
+            elif [ "$GITHUB_EVENT_NAME" = push ]; then
+              changed=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- RELEASE)
+              if [ -n "$changed" ]; then
+                publish=yes
+                wanted=$(head -n1 RELEASE | tr -d ' \r\n')
+                [ "$wanted" = "$version" ] || { echo "::error::RELEASE says $wanted but manifest.json says $version"; exit 1; }
+              fi
+            fi
+          fi
+          if [ $publish = yes ] && gh release view "$version" >/dev/null 2>&1; then
+            echo "::error::Release $version already exists"; exit 1
+          fi
+          echo "$version, publish: $publish"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
   test:
     strategy:
       fail-fast: false
@@ -32,8 +65,8 @@ jobs:
       - run: python -m pytest -q tests
 
   release:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-    needs: test
+    if: needs.check.outputs.publish == 'yes'
+    needs: [check, test]
     runs-on: ubuntu-latest
     permissions:
       contents: write
